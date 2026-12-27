@@ -11,14 +11,12 @@ const PORT = 3000;
 // BANCO DE DADOS
 // =====================================
 
-// Criar pasta database automaticamente
 const pastaDatabase = path.join(__dirname, "database");
 
 if (!fs.existsSync(pastaDatabase)) {
     fs.mkdirSync(pastaDatabase, { recursive: true });
 }
 
-// Conectar ao SQLite
 const db = new Database(
     path.join(pastaDatabase, "barbearia.db")
 );
@@ -34,7 +32,9 @@ db.pragma("foreign_keys = ON");
 // ARQUIVOS CSS
 // =====================================
 
-app.use("/css", express.static(path.join(__dirname, "css")));
+app.use("/css", express.static(
+    path.join(__dirname, "css")
+));
 
 // =====================================
 // ROTAS DAS PÁGINAS
@@ -42,14 +42,15 @@ app.use("/css", express.static(path.join(__dirname, "css")));
 
 // Página inicial
 app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "inicio.html"));
+    res.sendFile(path.join(__dirname, "index.html"));
 });
 
+// Compatibilidade com o endereço antigo
 app.get("/inicio.html", (req, res) => {
-    res.sendFile(path.join(__dirname, "inicio.html"));
+    res.redirect("/");
 });
 
-// Página sobre
+// Página Sobre
 app.get("/sobre", (req, res) => {
     res.sendFile(path.join(__dirname, "sobre.html"));
 });
@@ -58,7 +59,7 @@ app.get("/sobre.html", (req, res) => {
     res.sendFile(path.join(__dirname, "sobre.html"));
 });
 
-// Página de serviços
+// Página Serviços
 app.get("/servicos", (req, res) => {
     res.sendFile(path.join(__dirname, "cervico.html"));
 });
@@ -68,10 +69,9 @@ app.get("/cervico.html", (req, res) => {
 });
 
 // =====================================
-// TABELAS DO BANCO DE DADOS
+// TABELA DE SERVIÇOS
 // =====================================
 
-// Tabela de serviços
 db.exec(`
     CREATE TABLE IF NOT EXISTS servicos (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -81,7 +81,10 @@ db.exec(`
     );
 `);
 
-// Tabela de agendamentos
+// =====================================
+// TABELA DE AGENDAMENTOS
+// =====================================
+
 db.exec(`
     CREATE TABLE IF NOT EXISTS agendamentos (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
