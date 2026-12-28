@@ -698,6 +698,7 @@ Página de Serviços
     background-color: #1a1a1a;
     padding: 15px;
     border-radius: 10px;
+    border: 1px solid #c9a04f;
 }
 
 .card img {
@@ -745,4 +746,64 @@ Página de Serviços
     .informacoes span {
         font-size: 14px;
     }
+}
+
+button{
+    background-color: #c9a04f;
+    color: black;
+    border-radius: 5px;
+    font-size: clamp(14px, 2vw, 20px);
+    padding: 12px 25px;
+    width: 100%;
+    max-width: 250px;
+    border: none;
+    cursor: pointer;
+    margin-top: 5px;
+}
+button:hover{
+    background-color: #9C741F;
+}
+.card {
+    position: relative;
+}
+
+.nome-btn-adicional {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.btn-adicional {
+    width: clamp(25px, 3vw, 35px);
+    height: clamp(25px, 3vw, 35px);
+
+    min-width: clamp(25px, 3vw, 35px);
+    max-width: clamp(25px, 3vw, 35px);
+
+    padding: 0;
+    border-radius: 50%;
+
+    background-color: #c9a04f;
+    color: black;
+    border: none;
+
+    font-size: clamp(16px, 2vw, 22px);
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+.btn-adicional:hover {
+    background-color: #9C741F;
+}
+
+.sinal {
+    color: black;
+    line-height: 1;
 }
