@@ -419,7 +419,6 @@ footer {
 
 .item-diferencial span {
     display: block;
-
     color: #c9a04f;
     font-size: 35px;
     font-weight: bold;
@@ -807,3 +806,48 @@ button:hover{
     color: black;
     line-height: 1;
 }
+
+.servicos-selecionados,
+.servicos > button:last-child {
+    grid-column: 1 / -1;
+}
+
+.servicos-selecionados {
+    width: 100%;
+    max-width: 600px;
+    min-height: 50px;
+    border: 1px solid #c9a04f;
+    margin: 15px auto;
+    align-items: center;
+    border-radius: 15px;
+    padding: 15px;
+}
+.btn-remover{
+    background: none;
+    width: clamp(25px, 3vw, 35px);
+    height: clamp(25px, 3vw, 35px);
+    min-width: clamp(25px, 3vw, 35px);
+    padding: 0;
+    border-radius: 50%;
+    font-size: clamp(16px, 2vw, 22px);
+    cursor: pointer;
+    color: red;
+    border: none;
+}
+.btn-remover:hover{
+    background-color: #111;
+}
+#lista-servicos {
+    width: 100%;
+    margin: 10px auto 0;
+}
+
+.servico-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 15px;
+    color: white;
+    border-bottom: 1px solid #c9a04f;
+}
+

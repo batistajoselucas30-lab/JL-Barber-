@@ -67,6 +67,11 @@ app.get("/cervico.html", (req, res) => {
     res.sendFile(path.join(__dirname, "cervico.html"));
 });
 
+// Página Administrativa
+app.get("/admin", (req, res) => {
+    res.sendFile(path.join(__dirname, "admin.html"));
+});
+
 // =====================================
 // TABELA DE SERVIÇOS
 // =====================================
