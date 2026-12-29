@@ -1,4 +1,3 @@
-
 const botoesAgendar = document.querySelectorAll(".btn-agendar");
 const botoesAdicionais = document.querySelectorAll(".btn-adicional");
 const lista = document.querySelector("#lista-servicos");
