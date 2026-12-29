@@ -1,3 +1,4 @@
+
 const botoesAgendar = document.querySelectorAll(".btn-agendar");
 const botoesAdicionais = document.querySelectorAll(".btn-adicional");
 const lista = document.querySelector("#lista-servicos");
@@ -70,6 +71,7 @@ function salvarSelecao() {
     filaSalvamento = filaSalvamento
         .catch(() => false)
         .then(async () => {
+
             const resposta = await fetch("/api/servicos-selecionados", {
                 method: "PUT",
                 headers: {
@@ -79,7 +81,16 @@ function salvarSelecao() {
             });
 
             if (!resposta.ok) {
-                throw new Error("Não foi possível salvar os serviços.");
+                let mensagem = "Não foi possível salvar os serviços.";
+
+                try {
+                    const erro = await resposta.json();
+                    mensagem = erro.erro || mensagem;
+                } catch {
+                    // Mantém a mensagem padrão.
+                }
+
+                throw new Error(mensagem);
             }
 
             return true;
@@ -120,6 +131,7 @@ function adicionarServico(card) {
 
     // Remover serviço
     lixeira.addEventListener("click", async () => {
+
         item.remove();
         servicosSelecionados.delete(card);
 
@@ -136,16 +148,26 @@ function adicionarServico(card) {
         try {
             await salvarSelecao();
             limparMensagem();
+
         } catch (erro) {
             console.error("Erro ao remover serviço:", erro);
-            mostrarMensagem("erro", "Não foi possível atualizar os serviços.");
+
+            mostrarMensagem(
+                "erro",
+                "Não foi possível atualizar os serviços."
+            );
         }
     });
 
     if (!restaurando) {
         salvarSelecao().catch(erro => {
+
             console.error("Erro ao salvar serviço:", erro);
-            mostrarMensagem("erro", "Não foi possível salvar o serviço.");
+
+            mostrarMensagem(
+                "erro",
+                "Não foi possível salvar o serviço."
+            );
         });
     }
 }
@@ -155,7 +177,9 @@ function adicionarServico(card) {
 // =====================================
 
 botoesAgendar.forEach(botao => {
+
     botao.addEventListener("click", () => {
+
         if (primeiroServico !== null) return;
 
         const card = botao.closest(".card");
@@ -174,9 +198,11 @@ botoesAgendar.forEach(botao => {
 // =====================================
 
 botoesAdicionais.forEach(botao => {
+
     botao.disabled = true;
 
     botao.addEventListener("click", () => {
+
         if (primeiroServico === null) return;
 
         const card = botao.closest(".card");
@@ -191,6 +217,7 @@ botoesAdicionais.forEach(botao => {
 // =====================================
 
 async function recuperarSelecao() {
+
     try {
         const resposta = await fetch("/api/servicos-selecionados");
 
@@ -199,6 +226,7 @@ async function recuperarSelecao() {
         }
 
         const dados = await resposta.json();
+
         const cards = [...document.querySelectorAll(".card")];
 
         restaurando = true;
@@ -216,11 +244,13 @@ async function recuperarSelecao() {
             cards[Number(primeiroIndice)]
         ) {
             primeiroServico = cards[Number(primeiroIndice)];
+
             adicionarServico(primeiroServico);
         }
 
         // Recuperar serviços adicionais
         selecionados.forEach(indice => {
+
             const card = cards[Number(indice)];
 
             if (card && card !== primeiroServico) {
@@ -229,15 +259,21 @@ async function recuperarSelecao() {
         });
 
         restaurando = false;
+
         atualizarBotoes();
 
     } catch (erro) {
+
         restaurando = false;
+
         atualizarBotoes();
 
         console.error("Erro ao recuperar serviços:", erro);
 
-        mostrarMensagem("erro", "Não foi possível carregar os serviços selecionados.");
+        mostrarMensagem(
+            "erro",
+            "Não foi possível carregar os serviços selecionados."
+        );
     }
 }
 
@@ -246,29 +282,44 @@ async function recuperarSelecao() {
 // =====================================
 
 if (botaoContinuar) {
+
     botaoContinuar.addEventListener("click", async () => {
+
         if (primeiroServico === null) {
-            mostrarMensagem("aviso", "Selecione pelo menos um serviço para continuar.");
+
+            mostrarMensagem(
+                "aviso",
+                "Selecione pelo menos um serviço para continuar."
+            );
+
             return;
         }
 
         botaoContinuar.disabled = true;
 
         try {
-            await filaSalvamento;
 
+            // Aguardar salvamentos anteriores, mesmo se algum falhou
+            await filaSalvamento.catch(() => false);
+
+            // Realizar um novo salvamento com os dados atuais
             const salvo = await salvarSelecao();
 
             if (!salvo) {
                 throw new Error("Falha ao salvar a seleção.");
             }
 
+            // Ir para a página de profissionais
             window.location.href = "/profissionais";
 
         } catch (erro) {
+
             console.error("Erro ao continuar:", erro);
 
-            mostrarMensagem("erro", "Não foi possível salvar os serviços. Tente novamente.");
+            mostrarMensagem(
+                "erro",
+                erro.message || "Não foi possível salvar os serviços. Tente novamente."
+            );
 
             botaoContinuar.disabled = false;
         }
@@ -280,4 +331,5 @@ if (botaoContinuar) {
 // =====================================
 
 atualizarBotoes();
+
 recuperarSelecao();
