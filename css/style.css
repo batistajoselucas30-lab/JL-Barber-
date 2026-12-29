@@ -854,4 +854,74 @@ button:hover{
     margin-bottom: 10px;
     margin-left: 10px;
 }
+a.btn-voltar {
+    display: inline-block;
+    margin-bottom: 10px;
+    margin-left: 10px;
+    width: 100%;
+    max-width: 250px;
+    padding: 12px 25px;
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 5px;
+    cursor: pointer;
+    color: black;
+    background-color: #c9a04f;
+    font-size: clamp(14px, 2vw, 20px);
+}
 
+a.btn-voltar:hover {
+    background-color: #9C741F;
+}
+
+/* MENSAGENS DO SISTEMA */
+.mensagem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    box-sizing: border-box;
+    font-size: clamp(12px, 1.5vw, 14px);
+    font-weight: 500;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.mensagem:empty {
+    display: none;
+}
+
+.mensagem i {
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.mensagem.sucesso {
+    color: #16a34a;
+    background-color: rgba(22, 163, 74, 0.10);
+}
+
+.mensagem.aviso {
+    color: #c9a04f;
+    background-color: rgba(201, 160, 79, 0.10);
+}
+
+.mensagem.erro {
+    color: #dc2626;
+    background-color: rgba(220, 38, 38, 0.10);
+}
+
+/*===================================
+ Página de Profissionais
+===================================*/
+
+.cabecalho samp{
+    color: #c9a04f;
+}
+.informacoes h3{
+    color: #c9a04f;
+}

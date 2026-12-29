@@ -1,81 +1,161 @@
 const botoesAgendar = document.querySelectorAll(".btn-agendar");
 const botoesAdicionais = document.querySelectorAll(".btn-adicional");
 const lista = document.querySelector("#lista-servicos");
+const botaoContinuar = document.querySelector(".continuar");
+const elementoMensagem = document.querySelector("#mensagem-salvamento");
 
 let primeiroServico = null;
+let restaurando = false;
+let filaSalvamento = Promise.resolve();
 
 const servicosSelecionados = new Map();
 
-// Atualiza os botões de adicionar (+)
+// =====================================
+// MENSAGENS NA PÁGINA
+// =====================================
+
+function mostrarMensagem(tipo, mensagem) {
+    if (!elementoMensagem) return;
+
+    const icones = {
+        sucesso: "fa-circle-check",
+        aviso: "fa-circle-exclamation",
+        erro: "fa-circle-xmark"
+    };
+
+    elementoMensagem.className = `mensagem ${tipo}`;
+
+    elementoMensagem.innerHTML = `
+        <i class="fa-solid ${icones[tipo]}"></i>
+        <span>${mensagem}</span>
+    `;
+}
+
+function limparMensagem() {
+    if (!elementoMensagem) return;
+
+    elementoMensagem.textContent = "";
+    elementoMensagem.className = "mensagem";
+}
+
+// =====================================
+// ATUALIZAR BOTÕES
+// =====================================
+
 function atualizarBotoes() {
     botoesAdicionais.forEach(botao => {
         botao.disabled = primeiroServico === null;
     });
 }
 
-// Adiciona um serviço à lista
-function adicionarServico(card) {
+// =====================================
+// SALVAR SELEÇÃO NO SERVIDOR
+// =====================================
 
-    // Impede adicionar o mesmo card duas vezes
+function salvarSelecao() {
+    if (restaurando) return Promise.resolve(true);
+
+    const cards = [...document.querySelectorAll(".card")];
+
+    const dados = {
+        selecionados: [...servicosSelecionados.keys()].map(card =>
+            String(cards.indexOf(card))
+        ),
+
+        primeiro: primeiroServico
+            ? String(cards.indexOf(primeiroServico))
+            : null
+    };
+
+    filaSalvamento = filaSalvamento
+        .catch(() => false)
+        .then(async () => {
+            const resposta = await fetch("/api/servicos-selecionados", {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(dados)
+            });
+
+            if (!resposta.ok) {
+                throw new Error("Não foi possível salvar os serviços.");
+            }
+
+            return true;
+        });
+
+    return filaSalvamento;
+}
+
+// =====================================
+// ADICIONAR SERVIÇO
+// =====================================
+
+function adicionarServico(card) {
     if (servicosSelecionados.has(card)) return;
 
     const nome = card.querySelector("h3").textContent.trim();
 
-    // Cria o item
     const item = document.createElement("div");
     item.classList.add("servico-item");
 
-    // Nome do serviço
     const nomeServico = document.createElement("span");
     nomeServico.textContent = nome;
 
-    // Botão de lixeira
     const lixeira = document.createElement("button");
     lixeira.classList.add("btn-remover");
     lixeira.type = "button";
     lixeira.innerHTML = '<i class="fa-solid fa-trash"></i>';
 
-    // Coloca o nome e a lixeira no item
     item.append(nomeServico, lixeira);
-
-    // Coloca o item na lista
     lista.appendChild(item);
 
-    // Guarda o serviço selecionado
     servicosSelecionados.set(card, item);
 
-    // Altera o sinal + para ✓
     const botaoMais = card.querySelector(".btn-adicional");
+
     botaoMais.querySelector(".sinal").textContent = "✓";
     botaoMais.disabled = true;
 
-    // Remove o serviço ao clicar na lixeira
-    lixeira.addEventListener("click", () => {
-
+    // Remover serviço
+    lixeira.addEventListener("click", async () => {
         item.remove();
-
         servicosSelecionados.delete(card);
 
-        // Volta o sinal para +
         botaoMais.querySelector(".sinal").textContent = "+";
         botaoMais.disabled = false;
 
-        // Se remover o primeiro serviço,
-        // outro serviço selecionado assume seu lugar
         if (card === primeiroServico) {
-            primeiroServico = servicosSelecionados.keys().next().value || null;
+            primeiroServico =
+                servicosSelecionados.keys().next().value || null;
         }
 
         atualizarBotoes();
+
+        try {
+            await salvarSelecao();
+            limparMensagem();
+        } catch (erro) {
+            console.error("Erro ao remover serviço:", erro);
+            mostrarMensagem("erro", "Não foi possível atualizar os serviços.");
+        }
     });
+
+    if (!restaurando) {
+        salvarSelecao().catch(erro => {
+            console.error("Erro ao salvar serviço:", erro);
+            mostrarMensagem("erro", "Não foi possível salvar o serviço.");
+        });
+    }
 }
 
-// Botões Agendar: escolhem o primeiro serviço
+// =====================================
+// BOTÕES AGENDAR
+// =====================================
+
 botoesAgendar.forEach(botao => {
-
     botao.addEventListener("click", () => {
-
-        // Só permite escolher um primeiro serviço
         if (primeiroServico !== null) return;
 
         const card = botao.closest(".card");
@@ -83,28 +163,121 @@ botoesAgendar.forEach(botao => {
         primeiroServico = card;
 
         adicionarServico(card);
-
         atualizarBotoes();
-    });
 
+        limparMensagem();
+    });
 });
 
-// Botões +: adicionam serviços adicionais
-botoesAdicionais.forEach(botao => {
+// =====================================
+// BOTÕES +
+// =====================================
 
+botoesAdicionais.forEach(botao => {
     botao.disabled = true;
 
     botao.addEventListener("click", () => {
-
         if (primeiroServico === null) return;
 
         const card = botao.closest(".card");
 
         adicionarServico(card);
-
+        limparMensagem();
     });
-
 });
 
-// Estado inicial
+// =====================================
+// RECUPERAR SERVIÇOS DO SERVIDOR
+// =====================================
+
+async function recuperarSelecao() {
+    try {
+        const resposta = await fetch("/api/servicos-selecionados");
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível recuperar os serviços.");
+        }
+
+        const dados = await resposta.json();
+        const cards = [...document.querySelectorAll(".card")];
+
+        restaurando = true;
+
+        const selecionados = Array.isArray(dados.selecionados)
+            ? dados.selecionados
+            : [];
+
+        const primeiroIndice = dados.primeiro;
+
+        // Recuperar primeiro serviço
+        if (
+            primeiroIndice !== null &&
+            selecionados.includes(primeiroIndice) &&
+            cards[Number(primeiroIndice)]
+        ) {
+            primeiroServico = cards[Number(primeiroIndice)];
+            adicionarServico(primeiroServico);
+        }
+
+        // Recuperar serviços adicionais
+        selecionados.forEach(indice => {
+            const card = cards[Number(indice)];
+
+            if (card && card !== primeiroServico) {
+                adicionarServico(card);
+            }
+        });
+
+        restaurando = false;
+        atualizarBotoes();
+
+    } catch (erro) {
+        restaurando = false;
+        atualizarBotoes();
+
+        console.error("Erro ao recuperar serviços:", erro);
+
+        mostrarMensagem("erro", "Não foi possível carregar os serviços selecionados.");
+    }
+}
+
+// =====================================
+// BOTÃO CONTINUAR
+// =====================================
+
+if (botaoContinuar) {
+    botaoContinuar.addEventListener("click", async () => {
+        if (primeiroServico === null) {
+            mostrarMensagem("aviso", "Selecione pelo menos um serviço para continuar.");
+            return;
+        }
+
+        botaoContinuar.disabled = true;
+
+        try {
+            await filaSalvamento;
+
+            const salvo = await salvarSelecao();
+
+            if (!salvo) {
+                throw new Error("Falha ao salvar a seleção.");
+            }
+
+            window.location.href = "/profissionais";
+
+        } catch (erro) {
+            console.error("Erro ao continuar:", erro);
+
+            mostrarMensagem("erro", "Não foi possível salvar os serviços. Tente novamente.");
+
+            botaoContinuar.disabled = false;
+        }
+    });
+}
+
+// =====================================
+// INICIAR PÁGINA
+// =====================================
+
 atualizarBotoes();
+recuperarSelecao();
