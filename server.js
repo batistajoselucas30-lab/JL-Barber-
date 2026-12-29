@@ -6,7 +6,10 @@ const session = require("express-session");
 const SQLiteStore = require("connect-sqlite3")(session);
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+
+// Configuração para funcionar atrás do proxy do Render
+app.set("trust proxy", 1);
 
 // =====================================
 // BANCO DE DADOS
@@ -22,11 +25,9 @@ const db = new Database(
     path.join(pastaDatabase, "barbearia.db")
 );
 
-// Configurações
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Ativar chaves estrangeiras
 db.pragma("foreign_keys = ON");
 
 // =====================================
@@ -45,7 +46,8 @@ app.use(session({
     cookie: {
         maxAge: 7 * 24 * 60 * 60 * 1000,
         httpOnly: true,
-        sameSite: "lax"
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production"
     }
 }));
 
@@ -69,7 +71,6 @@ app.get("/cervico.js", (req, res) => {
 // ROTAS DAS PÁGINAS
 // =====================================
 
-// Página inicial
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "index.html"));
 });
@@ -78,7 +79,6 @@ app.get("/inicio.html", (req, res) => {
     res.redirect("/");
 });
 
-// Página Sobre
 app.get("/sobre", (req, res) => {
     res.sendFile(path.join(__dirname, "sobre.html"));
 });
@@ -87,7 +87,6 @@ app.get("/sobre.html", (req, res) => {
     res.sendFile(path.join(__dirname, "sobre.html"));
 });
 
-// Página Serviços
 app.get("/servicos", (req, res) => {
     res.sendFile(path.join(__dirname, "cervico.html"));
 });
@@ -96,12 +95,10 @@ app.get("/cervico.html", (req, res) => {
     res.sendFile(path.join(__dirname, "cervico.html"));
 });
 
-// Página Profissionais
 app.get("/profissionais", (req, res) => {
     res.sendFile(path.join(__dirname, "profissionais.html"));
 });
 
-// Página Administrativa
 app.get("/admin", (req, res) => {
     res.sendFile(path.join(__dirname, "admin.html"));
 });
@@ -139,7 +136,6 @@ db.exec(`
 // API - SERVIÇOS SELECIONADOS
 // =====================================
 
-// Recuperar serviços selecionados
 app.get("/api/servicos-selecionados", (req, res) => {
     res.json({
         selecionados: req.session.servicosSelecionados || [],
@@ -147,12 +143,10 @@ app.get("/api/servicos-selecionados", (req, res) => {
     });
 });
 
-// Salvar serviços selecionados
 app.put("/api/servicos-selecionados", (req, res) => {
 
     const { selecionados, primeiro } = req.body;
 
-    // Validar os dados recebidos
     if (
         !Array.isArray(selecionados) ||
         !selecionados.every(indice =>
@@ -175,11 +169,9 @@ app.put("/api/servicos-selecionados", (req, res) => {
         });
     }
 
-    // Atualizar sessão
     req.session.servicosSelecionados = [...selecionados];
     req.session.primeiroServico = primeiro;
 
-    // Salvar sessão
     req.session.save((erro) => {
 
         if (erro) {
@@ -222,9 +214,9 @@ app.use((erro, req, res, next) => {
 // INICIAR SERVIDOR
 // =====================================
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
     console.log("--------------------------------");
     console.log("Servidor iniciado com sucesso!");
-    console.log(`Acesse: http://localhost:${PORT}`);
+    console.log(`Porta: ${PORT}`);
     console.log("--------------------------------");
 });
