@@ -36,6 +36,14 @@ app.use("/css", express.static(
 ));
 
 // =====================================
+// ARQUIVOS JAVASCRIPT
+// =====================================
+
+app.get("/cervico.js", (req, res) => {
+    res.sendFile(path.join(__dirname, "cervico.js"));
+});
+
+// =====================================
 // ROTAS DAS PÁGINAS
 // =====================================
 

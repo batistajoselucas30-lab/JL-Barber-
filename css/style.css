@@ -850,4 +850,8 @@ button:hover{
     color: white;
     border-bottom: 1px solid #c9a04f;
 }
+.continuar{
+    margin-bottom: 10px;
+    margin-left: 10px;
+}
 
