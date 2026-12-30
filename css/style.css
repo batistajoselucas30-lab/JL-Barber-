@@ -975,3 +975,30 @@ a.btn-voltar:hover {
 .informacoes h3{
     color: #c9a04f;
 }
+
+.btn-continuar-voltar {
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 10px 20px 25px;
+}
+
+.btn-continuar-voltar .btn-continuar,
+.btn-continuar-voltar .btn-voltar {
+    width: 100%;
+    max-width: 250px;
+    margin: 0;
+    text-align: center;
+}
+
+/* TELAS MENORES */
+@media screen and (max-width: 600px) {
+
+    .btn-continuar-voltar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+}
