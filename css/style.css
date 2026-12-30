@@ -72,6 +72,9 @@ footer {
 .logo span {
     color: #c9a04f;
 }
+.span .i{
+    color: #c9a04f;
+}
 
 .menu {
     display: flex;
@@ -114,7 +117,7 @@ footer {
 }
 
 .botao:hover {
-    background-color: white;
+    background-color: #9C741F;
     transform: scale(1.05);
 }
 
@@ -880,7 +883,7 @@ button:hover{
 
 .btn-remover:hover {
     background-color: #111;
-    color: #ff5555;
+    color: red;
 }
 
 #lista-servicos {
