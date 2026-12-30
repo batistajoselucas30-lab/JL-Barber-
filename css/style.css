@@ -766,6 +766,7 @@ button:hover{
     position: relative;
 }
 
+
 .nome-btn-adicional {
     display: flex;
     align-items: center;
@@ -776,7 +777,6 @@ button:hover{
 .btn-adicional {
     width: clamp(25px, 3vw, 35px);
     height: clamp(25px, 3vw, 35px);
-
     min-width: clamp(25px, 3vw, 35px);
     max-width: clamp(25px, 3vw, 35px);
 
@@ -802,10 +802,19 @@ button:hover{
     background-color: #9C741F;
 }
 
+.btn-adicional.selecionado {
+    background-color: #c9a04f;
+}
+
+.btn-adicional.selecionado:hover{
+    background-color: #9C741F;
+}
 .sinal {
     color: black;
     line-height: 1;
 }
+
+/* ÁREA DE SERVIÇOS SELECIONADOS */
 
 .servicos-selecionados,
 .servicos > button:last-child {
@@ -821,22 +830,59 @@ button:hover{
     align-items: center;
     border-radius: 15px;
     padding: 15px;
+    box-sizing: border-box;
 }
-.btn-remover{
-    background: none;
+
+/* LISTA DE SERVIÇOS */
+
+#lista-servicos {
+    width: 100%;
+    margin: 10px auto 0;
+}
+
+.servico-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 15px;
+    color: white;
+    border-bottom: 1px solid #c9a04f;
+    box-sizing: border-box;
+}
+
+/* BOTÃO DE REMOVER */
+
+.btn-remover {
+    background: transparent;
+
     width: clamp(25px, 3vw, 35px);
     height: clamp(25px, 3vw, 35px);
+
     min-width: clamp(25px, 3vw, 35px);
+
     padding: 0;
     border-radius: 50%;
+
     font-size: clamp(16px, 2vw, 22px);
     cursor: pointer;
+
     color: red;
     border: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    transition: 0.2s;
 }
-.btn-remover:hover{
+
+.btn-remover:hover {
     background-color: #111;
+    color: #ff5555;
 }
+
 #lista-servicos {
     width: 100%;
     margin: 10px auto 0;
@@ -877,7 +923,7 @@ a.btn-voltar:hover {
 
 /* MENSAGENS DO SISTEMA */
 .mensagem {
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     gap: 8px;
@@ -891,9 +937,10 @@ a.btn-voltar:hover {
     border-radius: 8px;
 }
 
-.mensagem:empty {
-    display: none;
+.mensagem:not(:empty) {
+    display: flex;
 }
+
 
 .mensagem i {
     font-size: 16px;
