@@ -309,7 +309,7 @@ botaoContinuar.addEventListener("click", async () => {
         mensagemSalvamento.textContent =
             "Serviços salvos com sucesso!";
 
-        window.location.href = "profissionais.html";
+        window.location.href = "datas-e-profissionais.html";
 
     } catch (erro) {
 
