@@ -1002,3 +1002,293 @@ a.btn-voltar:hover {
         gap: 12px;
     }
 }
+
+/* =====================================
+   BOTÃO MÊS ANTERIOR
+===================================== */
+
+#mes-anterior {
+    width: clamp(35px, 8vw, 45px);
+    height: clamp(35px, 8vw, 45px);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    border: none;
+    border-radius: 50%;
+
+    background-color: #c9a04f;
+    color: black;
+
+    font-size: clamp(14px, 3vw, 20px);
+
+    cursor: pointer;
+
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+#mes-anterior:hover {
+    background-color: #9C741F;
+    transform: scale(1.05);
+}
+
+#mes-anterior:active {
+    transform: scale(0.95);
+}
+
+
+/* =====================================
+   BOTÃO PRÓXIMO MÊS
+===================================== */
+
+#proximo-mes {
+    width: clamp(35px, 8vw, 45px);
+    height: clamp(35px, 8vw, 45px);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    border: none;
+    border-radius: 50%;
+
+    background-color: #c9a04f;
+    color: black;
+
+    font-size: clamp(14px, 3vw, 20px);
+
+    cursor: pointer;
+
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+#proximo-mes:hover {
+    background-color: #9C741F;
+    transform: scale(1.05);
+}
+
+#proximo-mes:active {
+    transform: scale(0.95);
+}
+
+#mes-anterior,
+#proximo-mes {
+    justify-self: center;
+}
+
+/* =====================================
+   COLUNAS DO CALENDÁRIO
+===================================== */
+
+.calendario-dias-semana,
+.calendario-dias {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+
+    width: 100%;
+
+    gap: 8px;
+
+    text-align: center;
+    box-sizing: border-box;
+}
+
+
+/* =====================================
+   SIGLAS DOS DIAS DA SEMANA
+===================================== */
+
+.calendario-dias-semana {
+    margin-bottom: 5px;
+}
+
+.calendario-dias-semana span {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-width: 0;
+
+    font-weight: bold;
+    font-size: clamp(14px, 3vw, 20px);
+}
+
+
+/* =====================================
+   ÁREA DOS DIAS
+===================================== */
+
+.calendario-dias {
+    align-items: center;
+}
+
+
+/* =====================================
+   TAMANHO DOS BOTÕES DAS DATAS
+===================================== */
+
+.calendario-dias .dia-calendario,
+.calendario-dias .dia-vazio {
+    width: clamp(30px, 8vw, 40px);
+    height: clamp(30px, 8vw, 40px);
+
+    min-width: 0;
+
+    justify-self: center;
+
+    box-sizing: border-box;
+}
+
+
+/* =====================================
+   BOTÕES DAS DATAS
+===================================== */
+
+.calendario-dias .dia-calendario {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 0;
+
+    border-radius: 50%;
+
+    font-size: clamp(14px, 3vw, 20px);
+
+    cursor: pointer;
+}
+
+
+/* =====================================
+   ESPAÇOS VAZIOS
+===================================== */
+
+.calendario-dias .dia-vazio {
+    visibility: hidden;
+}
+
+.calendario-cabecalho{
+    display: flex;
+    margin-top: 10px;
+}
+
+/* =====================================
+   CABEÇALHO DO CALENDÁRIO
+===================================== */
+
+.calendario-cabecalho {
+    display: grid;
+    grid-template-columns: 45px 1fr 45px;
+
+    align-items: center;
+    justify-items: center;
+
+    width: 100%;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+/* =====================================
+   MÊS E ANO CENTRALIZADOS
+===================================== */
+
+#mes-ano {
+    width: 100%;
+
+    margin: 0;
+    padding: 0;
+
+    text-align: center;
+
+    font-size: clamp(16px, 4vw, 22px);
+
+    white-space: nowrap;
+}
+
+/* =====================================
+   BOTÕES LATERAIS
+===================================== */
+
+#mes-anterior,
+#proximo-mes {
+    justify-self: center;
+}
+
+/* =====================================
+   LEGENDA DO CALENDÁRIO
+===================================== */
+
+.legenda-calendario {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+
+    gap: 12px 20px;
+
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding: 0 10px;
+}
+
+.legenda-calendario > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.situação {
+    font-size: clamp(12px, 2.5vw, 16px);
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* =====================================
+   DATA SELECIONADA
+===================================== */
+
+#data-selecionada {
+    margin-left: 30px;
+    font-size: clamp(13px, 2.5vw, 16px);
+}
+
+/* =====================================
+   TÍTULO DO CALENDÁRIO
+===================================== */
+
+.calendario h2 {
+    color: #c9a04f;
+}
+
+/* =====================================
+   RESPONSIVIDADE - CELULARES
+===================================== */
+
+@media (max-width: 480px) {
+
+    .legenda-calendario {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+
+        margin-left: 10px;
+    }
+
+    .legenda-calendario > div {
+        width: 100%;
+    }
+
+    .situação {
+        font-size: 14px;
+    }
+
+    #data-selecionada {
+        margin-left: 10px;
+    }
+
+}

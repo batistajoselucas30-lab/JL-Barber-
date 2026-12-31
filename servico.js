@@ -15,7 +15,13 @@ const servicosSelecionados = new Map();
 // =====================================
 
 cards.forEach((card, index) => {
-    card.querySelector(".btn-adicional").dataset.id = index;
+
+    const botao = card.querySelector(".btn-adicional");
+
+    if (botao) {
+        botao.dataset.id = index;
+    }
+
 });
 
 // =====================================
@@ -23,11 +29,13 @@ cards.forEach((card, index) => {
 // =====================================
 
 function atualizarBotao(botao, selecionado) {
+
     const sinal = botao.querySelector(".sinal");
 
     sinal.textContent = selecionado ? "✓" : "+";
 
     botao.classList.toggle("selecionado", selecionado);
+
 }
 
 // =====================================
@@ -45,6 +53,7 @@ function atualizarBotaoAgendar(card, agendado) {
     botaoAgendar.disabled = agendado;
 
     botaoAgendar.classList.toggle("agendado", agendado);
+
 }
 
 // =====================================
@@ -56,22 +65,27 @@ function atualizarLista() {
     listaServicos.innerHTML = "";
 
     if (servicosSelecionados.size === 0) {
+
         listaServicos.innerHTML = "<p>Nenhum serviço selecionado.</p>";
+
         return;
     }
 
     servicosSelecionados.forEach((servico, id) => {
 
         const item = document.createElement("div");
+
         item.classList.add("servico-item");
 
         const nome = document.createElement("span");
+
         nome.textContent = servico.nome;
 
         const lixeira = document.createElement("button");
 
         lixeira.type = "button";
         lixeira.classList.add("btn-remover");
+
         lixeira.innerHTML = '<i class="fa-solid fa-trash"></i>';
 
         lixeira.setAttribute(
@@ -87,7 +101,9 @@ function atualizarLista() {
         item.appendChild(lixeira);
 
         listaServicos.appendChild(item);
+
     });
+
 }
 
 // =====================================
@@ -98,17 +114,46 @@ function adicionarServico(card, botao) {
 
     const id = botao.dataset.id;
 
-    const nome = card.querySelector("h3").textContent;
+    const nome = card.querySelector("h3").textContent.trim();
 
-    const preco = card.querySelector(".informacoes > span").textContent;
+    const preco = card.querySelector(
+        ".informacoes > span"
+    ).textContent.trim();
+
+    // Identificar a duração do serviço.
+    const paragrafos = Array.from(
+        card.querySelectorAll(".informacoes p")
+    );
+
+    const paragrafoDuracao = paragrafos.find(paragrafo =>
+        /^Duração\s*:/i.test(paragrafo.textContent.trim())
+    );
+
+    const resultadoDuracao = paragrafoDuracao
+        ? paragrafoDuracao.textContent.match(/(\d+)\s*min/i)
+        : null;
+
+    if (!resultadoDuracao) {
+
+        mensagemSalvamento.textContent =
+            "Não foi possível identificar a duração do serviço.";
+
+        return;
+    }
+
+    const duracao = Number(resultadoDuracao[1]);
 
     if (servicosSelecionados.has(id)) {
         return;
     }
 
     servicosSelecionados.set(id, {
+
+        id: id,
         nome: nome,
-        preco: preco
+        preco: preco,
+        duracao: duracao
+
     });
 
     atualizarBotao(botao, true);
@@ -116,6 +161,7 @@ function adicionarServico(card, botao) {
     atualizarBotaoAgendar(card, true);
 
     atualizarLista();
+
 }
 
 // =====================================
@@ -137,10 +183,8 @@ function removerServico(id) {
         const card = botao.closest(".card");
 
         atualizarBotaoAgendar(card, false);
-    }
 
-    // Se todos os serviços forem removidos,
-    // permite iniciar uma nova seleção.
+    }
 
     if (servicosSelecionados.size === 0) {
 
@@ -149,17 +193,20 @@ function removerServico(id) {
         botoesAgendar.forEach(botaoAgendar => {
 
             botaoAgendar.disabled = false;
+
             botaoAgendar.textContent = "Agendar";
 
             botaoAgendar.classList.remove("agendado");
 
         });
+
     }
 
     atualizarLista();
 
     mensagemSalvamento.textContent =
         "Serviço removido com sucesso!";
+
 }
 
 // =====================================
@@ -178,11 +225,16 @@ botoesAgendar.forEach(botao => {
 
         const botaoAdicional = card.querySelector(".btn-adicional");
 
-        primeiroServicoSelecionado = true;
+        if (!botaoAdicional) return;
 
         adicionarServico(card, botaoAdicional);
 
-        // Desabilita os outros botões Agendar.
+        if (!servicosSelecionados.has(botaoAdicional.dataset.id)) {
+            return;
+        }
+
+        primeiroServicoSelecionado = true;
+
         botoesAgendar.forEach(outroBotao => {
 
             if (outroBotao !== botao) {
@@ -206,32 +258,34 @@ botoesAdicionais.forEach(botao => {
 
     botao.addEventListener("click", () => {
 
-        // Antes do primeiro agendamento, não faz nada.
         if (!primeiroServicoSelecionado) {
             return;
         }
 
         const card = botao.closest(".card");
 
-        // Não adiciona serviços repetidos.
         if (servicosSelecionados.has(botao.dataset.id)) {
             return;
         }
 
         adicionarServico(card, botao);
 
-        mensagemSalvamento.textContent =
-            "Serviço adicionado com sucesso!";
+        if (servicosSelecionados.has(botao.dataset.id)) {
+
+            mensagemSalvamento.textContent =
+                "Serviço adicionado com sucesso!";
+
+        }
 
     });
 
 });
 
 // =====================================
-// BOTÃO CONTINUAR
+// BOTÃO CONTINUAR - INDEXEDDB
 // =====================================
 
-botaoContinuar.addEventListener("click", () => {
+botaoContinuar.addEventListener("click", async () => {
 
     if (servicosSelecionados.size === 0) {
 
@@ -241,16 +295,35 @@ botaoContinuar.addEventListener("click", () => {
         return;
     }
 
-    const dados = Array.from(
-        servicosSelecionados.values()
-    );
+    botaoContinuar.disabled = true;
 
-    sessionStorage.setItem(
-        "servicosSelecionados",
-        JSON.stringify(dados)
-    );
+    try {
 
-    window.location.href = "profissionais.html";
+        const dados = Array.from(
+            servicosSelecionados.values()
+        );
+
+        // Salvar serviços no IndexedDB.
+        await salvarServicosSelecionados(dados);
+
+        mensagemSalvamento.textContent =
+            "Serviços salvos com sucesso!";
+
+        window.location.href = "profissionais.html";
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao salvar serviços:",
+            erro
+        );
+
+        mensagemSalvamento.textContent =
+            "Não foi possível salvar os serviços.";
+
+        botaoContinuar.disabled = false;
+
+    }
 
 });
 

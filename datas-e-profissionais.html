@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datas e Profissionais</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header class="cabecalho">
+        <div class="logo">
+            <span>Datas e Profissionais</span>
+        </div>
+    </header>
+
+    <!-- CALENDÁRIO -->
+    <section class="calendario-container">
+
+        
+        <div class="calendario">
+
+            <h2>Escolha uma data</h2>
+
+            <div class="calendario-cabecalho">
+                <button id="mes-anterior" type="button">
+                    &#10094;
+                </button>
+
+                <h3 id="mes-ano"></h3>
+
+                <button id="proximo-mes" type="button">
+                    &#10095;
+                </button>
+            </div>
+
+            <div class="calendario-dias-semana">
+                <span>Dom</span>
+                <span>Seg</span>
+                <span>Ter</span>
+                <span>Qua</span>
+                <span>Qui</span>
+                <span>Sex</span>
+                <span>Sáb</span>
+            </div>
+
+            <div id="dias-calendario" class="calendario-dias">
+                <!-- Dias gerados pelo JavaScript -->
+            </div>
+
+            <div class="legenda-calendario">
+
+                <div>
+                    <span class="cor-legenda disponivel"></span>
+                    <span class="situação">Disponível</span>
+                </div>
+
+                <div>
+                    <span class="cor-legenda indisponivel"></span>
+                    <span class="situação">Indisponível</span>
+                </div>
+
+                <div>
+                    <span class="cor-legenda selecionado"></span>
+                    <span class="situação">Selecionado</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <p id="data-selecionada" aria-live="polite">
+            Selecione uma data para continuar.
+        </p>
+
+    </section>
+
+    <!-- PROFISSIONAIS -->
+    <section class="secao-profissionais">
+
+        <h2>Escolha um profissional</h2>
+
+        <p id="mensagem-profissionais">
+            Primeiro, selecione uma data no calendário.
+        </p>
+
+        <section class="servicos">
+
+            <div class="card">
+                <img src="https://i.pinimg.com/236x/88/3f/1d/883f1d2e5575fd346556f27a171c04d7.jpg"
+                     alt="Foto do barbeiro Carlos Silva">
+
+                <div class="informacoes">
+                    <h3>Carlos Silva</h3>
+                    <button class="btn-selecionar"
+                            type="button"
+                            data-profissional="Carlos Silva"
+                            disabled>
+                        Selecionar
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://i.pinimg.com/736x/6f/4b/c5/6f4bc567ad70479f58c36bf0ef14b48e.jpg"
+                     alt="Foto do barbeiro Lucas Silva">
+
+                <div class="informacoes">
+                    <h3>Lucas Silva</h3>
+                    <button class="btn-selecionar"
+                            type="button"
+                            data-profissional="Lucas Silva"
+                            disabled>
+                        Selecionar
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLbTXHcL_tIEfu4P9WgS2zB0ePY08jwyWlsqYaznSyL2qRVZ88FDu-X64&s=10"
+                     alt="Foto do barbeiro Rafael Oliveira">
+
+                <div class="informacoes">
+                    <h3>Rafael Oliveira</h3>
+                    <button class="btn-selecionar"
+                            type="button"
+                            data-profissional="Rafael Oliveira"
+                            disabled>
+                        Selecionar
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxhLvFkhC1mMLX2Ru3gvPX5URP1utp616jJo_yrPCaYZpr5_eyd3AEKao&s=10"
+                     alt="Foto do barbeiro Marcos Ferreira">
+
+                <div class="informacoes">
+                    <h3>Marcos Ferreira</h3>
+                    <button class="btn-selecionar"
+                            type="button"
+                            data-profissional="Marcos Ferreira"
+                            disabled>
+                        Selecionar
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </section>
+
+    <!-- RESUMO -->
+    <section class="servicos-selecionados">
+
+        <p>Profissional Selecionado</p>
+
+        <div id="profissional"></div>
+
+    </section>
+
+    <!-- NAVEGAÇÃO -->
+    <div class="btn-continuar-voltar">
+
+        <button class="btn-continuar" type="button" disabled>
+            Continuar
+        </button>
+
+        <a href="servico.html" class="btn-voltar">
+            Voltar
+        </a>
+
+    </div>
+    
+    <script src="database.js" defer></script>
+    <script src="datas-e-profissionais.js" defer></script>
+</body>
+</html>
