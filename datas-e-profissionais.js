@@ -114,11 +114,12 @@ function verificarDisponibilidade(data) {
 // =====================================
 
 
+
 function gerarCalendario() {
 
     diasCalendario.innerHTML = "";
 
-    // Identifica o dia da semana em que o mês começa.
+    // Identifica o primeiro dia da semana do mês.
     const primeiroDia = new Date(
         anoAtual,
         mesAtual,
@@ -143,10 +144,7 @@ function gerarCalendario() {
     mesAno.textContent =
         `${nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1)} de ${anoAtual}`;
 
-    // =====================================
-    // ESPAÇOS VAZIOS ANTES DO PRIMEIRO DIA
-    // =====================================
-
+    // Espaços vazios antes do primeiro dia.
     for (let i = 0; i < primeiroDia; i++) {
 
         const espaco = document.createElement("div");
@@ -154,13 +152,9 @@ function gerarCalendario() {
         espaco.classList.add("dia-vazio");
 
         diasCalendario.appendChild(espaco);
-
     }
 
-    // =====================================
-    // CRIAR OS DIAS DO MÊS
-    // =====================================
-
+    // Criar os dias do mês.
     for (let dia = 1; dia <= quantidadeDias; dia++) {
 
         const data = gerarData(
@@ -178,20 +172,20 @@ function gerarCalendario() {
 
         botaoDia.classList.add("dia-calendario");
 
-        // Verificar disponibilidade.
-        if (disponivel) {
+        // Todos os dias começam cinzas.
+        botaoDia.classList.add("dia-neutro");
 
-            botaoDia.classList.add("disponivel");
+        // Dias indisponíveis não podem ser selecionados.
+        if (!disponivel) {
 
-        } else {
-
-            botaoDia.classList.add("indisponivel");
             botaoDia.disabled = true;
 
         }
 
         // Destacar a data selecionada.
         if (dataSelecionada === data) {
+
+            botaoDia.classList.remove("dia-neutro");
 
             botaoDia.classList.add("selecionado");
 
@@ -209,15 +203,13 @@ function gerarCalendario() {
         }
 
         diasCalendario.appendChild(botaoDia);
-
     }
-
 }
 
 
-// =====================================
-// SELECIONAR DATA
-// =====================================
+ // =====================================
+ // SELECIONAR DATA
+ // =====================================
 
 async function selecionarData(data) {
 
@@ -225,36 +217,43 @@ async function selecionarData(data) {
         return;
     }
 
+    // Atualiza a data selecionada.
+    dataSelecionada = data;
+
+    // Limpa o profissional da data anterior.
+    profissionalSelecionado = null;
+
     try {
 
+        // Salva a nova data no IndexedDB.
         await salvarDataSelecionada(data);
 
-        // Limpa o profissional anterior ao trocar a data.
         await salvarProfissionalSelecionado(null);
 
-        dataSelecionada = data;
-
-        profissionalSelecionado = null;
-
-        atualizarProfissionais();
-
-        atualizarResumoProfissional();
-
-        atualizarBotaoContinuar();
-
+        // Atualiza a data exibida.
         textoDataSelecionada.textContent =
             `Data selecionada: ${formatarData(data)}`;
 
-        mensagemProfissionais.textContent =
-            "Agora escolha um profissional.";
+        // Atualiza os profissionais.
+        atualizarProfissionais();
 
+        // Atualiza o resumo.
+        atualizarResumoProfissional();
+
+        // Atualiza o botão continuar.
+        atualizarBotaoContinuar();
+
+        // Desenha novamente o calendário.
         gerarCalendario();
+
+        mensagemProfissionais.textContent =
+            "Data selecionada! Agora escolha seu profissional.";
 
     } catch (erro) {
 
-        console.error("Erro ao salvar data:", erro);
+        console.error("Erro ao selecionar data:", erro);
 
-        textoDataSelecionada.textContent =
+        mensagemProfissionais.textContent =
             "Não foi possível salvar a data selecionada.";
 
     }
@@ -524,7 +523,7 @@ async function inicializarPagina() {
         if (dataSelecionada) {
 
             mensagemProfissionais.textContent =
-                "Escolha ou confirme seu profissional.";
+                "Escolha e confirme seu profissional.";
 
         }
 

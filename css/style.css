@@ -1162,6 +1162,14 @@ a.btn-voltar:hover {
 
     cursor: pointer;
 }
+/* =====================================
+   DIAS INICIALMENTE CINZAS
+===================================== */
+.calendario-dias .dia-calendario.dia-neutro {
+    background-color: #bdbdbd;
+    color: #333;
+    border: none;
+}
 
 
 /* =====================================
@@ -1291,4 +1299,36 @@ a.btn-voltar:hover {
         margin-left: 10px;
     }
 
+}
+
+.secao-profissionais h2{
+    color: #c9a04f;
+}
+
+.situação-disponivel{
+    color: #aaa;
+}
+.situação-indisponivel{
+    color: #dc2626;
+}
+.situação-selecionado{
+    color: #16a34a;
+}
+
+/* DIAS DISPONÍVEIS */
+.calendario-dias .dia-calendario.disponivel {
+    background-color: #aaa;
+    color: black;
+}
+
+/* DIAS INDISPONÍVEIS */
+.calendario-dias .dia-calendario.indisponivel {
+    background-color: #dc3545;
+    color: black;
+}
+
+/* DIA SELECIONADO */
+.calendario-dias .dia-calendario.selecionado {
+    background-color: #28a745;
+    color: black;
 }
